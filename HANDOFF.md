@@ -17,3 +17,12 @@ cancel tests (eight total). Strict fmt, Clippy, docs and headless GUI passed.
 The real daemon, real secrets and foreground session remain untested; a
 production greeter cannot be enabled until trusted daemon/process and seat
 handoff are tested in a disposable VM. No host greetd/PAM changes.
+
+The sign-in fixture now keeps a compact shared titlebar and centered,
+unboxed mock sign-in flow, with prominent development-only/no credential
+warning and the existing explicit account/session, challenge and Start
+choices. No redundant masthead or footer. Keyboard traversal stays
+available. All eight protocol/model tests, strict check, headless and
+implicit-invocation refusal passed; a real private nested screenshot of
+the account selection was inspected. No real credential, host greetd,
+PAM, session or physical seat was exercised.

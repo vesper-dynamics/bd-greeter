@@ -5,8 +5,8 @@ use bd_greeter::{
     wire::MessageKind,
 };
 use bd_gui::{
-    ButtonVariant, Icon, Role, badge, button, button_variant, card, col, color, divider_h,
-    drag_spacer, icon_button, icon_view, resize_grips, row, section_label, titlebar_shell,
+    ButtonVariant, Icon, Role, badge, button, button_variant, col, color, drag_spacer, icon_button,
+    icon_view, keyboard_group, resize_grips, row, section_label, titlebar_shell,
 };
 use gpui::{Context, Div, IntoElement, Window, div, prelude::*, px};
 
@@ -33,7 +33,7 @@ impl Greeter {
                     .h_full()
                     .px_3()
                     .child(icon_view(Icon::Settings, 18., Role::Accent))
-                    .child("Baby Dragon Greeter")
+                    .child("Vesper · Sign-in preview")
                     .when(client, |d| {
                         d.on_mouse_down(gpui::MouseButton::Left, |e, w, _| {
                             if e.click_count == 2 {
@@ -71,7 +71,6 @@ impl Greeter {
                         .on_click(cx.listener(|v,_,_,cx| { v.choice = SessionChoice::Desktop; cx.notify() })))
                     .child(button("fixture-console", "Console", self.choice == SessionChoice::Console)
                         .on_click(cx.listener(|v,_,_,cx| { v.choice = SessionChoice::Console; cx.notify() }))))
-                .child(divider_h())
                 .child(button_variant("begin", "Begin mock sign-in", ButtonVariant::Primary)
                     .on_click(cx.listener(|v,_,_,cx| { if let Some(s) = &mut v.session { s.begin(v.account, v.choice); } cx.notify(); }))),
             Some(Phase::Challenge { kind, prompt }) => {
@@ -83,7 +82,7 @@ impl Greeter {
                 };
                 col().gap_4()
                     .child(section_label(label))
-                    .child(card().p_4().gap_2().child(prompt.clone())
+                    .child(col().gap_2().child(prompt.clone())
                         .when(*kind == MessageKind::Secret, |d| d.child(div().text_color(color(Role::Muted)).child("••••••••  (synthetic value; not editable)"))))
                     .child(row().gap_2()
                         .child(button_variant("cancel", "Cancel", ButtonVariant::Secondary)
@@ -104,17 +103,16 @@ impl Greeter {
             Some(Phase::Rejected) => self.finished("Fixture authentication rejected", "No session was started. Reset the fixture to try again.", cx),
             Some(Phase::Failed) | None => self.finished("Private fixture unavailable", "The protocol stopped safely. Reset to use a fresh socket pair.", cx),
         };
-        card()
-            .p_6()
+        col()
             .gap_5()
             .w_full()
             .max_w(px(480.))
-            .child(div().text_size(px(27.)).child("Sign in"))
+            .child(div().text_size(px(27.)).child("Mock sign-in"))
             .child(
                 div()
                     .text_size(px(13.))
-                    .text_color(color(Role::Muted))
-                    .child("Development preview • no real credentials"),
+                    .text_color(color(Role::Accent))
+                    .child("Development only. No real credentials or host login."),
             )
             .child(body)
     }
@@ -135,16 +133,13 @@ impl Greeter {
 }
 impl gpui::Render for Greeter {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let wide = w.viewport_size().width >= px(940.);
-        div()
-            .relative()
+        keyboard_group(div().relative())
             .size_full()
             .flex()
             .flex_col()
             .bg(bd_gui::canvas_bg())
             .text_color(color(Role::Body))
             .child(self.chrome(w))
-            .child(divider_h())
             .child(
                 div()
                     .flex_1()
@@ -154,48 +149,16 @@ impl gpui::Render for Greeter {
                     .child(
                         div()
                             .w_full()
-                            .min_h(px(460.))
+                            .min_h(
+                                (w.viewport_size().height - px(bd_gui::HEADER_HEIGHT))
+                                    .max(px(460.)),
+                            )
                             .flex()
                             .items_center()
                             .justify_center()
                             .p_6()
-                            .gap_8()
-                            .when(wide, |d| {
-                                d.child(
-                                    col()
-                                        .w(px(320.))
-                                        .gap_5()
-                                        .child(
-                                            div()
-                                                .text_color(color(Role::Accent))
-                                                .text_size(px(64.))
-                                                .child("◆"),
-                                        )
-                                        .child(div().text_size(px(38.)).child("Baby Dragon"))
-                                        .child(
-                                            div()
-                                                .text_color(color(Role::Muted))
-                                                .text_size(px(16.))
-                                                .child("A new session starts here."),
-                                        )
-                                        .child(badge("GREETD PROTOCOL · FIXTURE", true)),
-                                )
-                            })
                             .child(self.panel(cx)),
                     ),
-            )
-            .child(divider_h())
-            .child(
-                row()
-                    .px_4()
-                    .py_2()
-                    .child(
-                        div()
-                            .flex_1()
-                            .text_color(color(Role::Muted))
-                            .child("Private socket pair · no PAM · no host login"),
-                    )
-                    .child(badge("DEVELOPMENT ONLY", false)),
             )
             .children(resize_grips(w))
     }
