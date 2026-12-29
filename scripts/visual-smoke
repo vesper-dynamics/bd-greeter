@@ -9,7 +9,7 @@ if [[ "${1:-}" != --isolated ]]; then
     comp="$root/../bd-compositor/target/debug/bd-compositor"
     test -x "$comp" # previously built compositor; no concurrent edits/builds
     mkdir -p "$root/target"
-    exec unshare --user --map-root-user --mount --net --propagation private bash -c '
+    exec unshare --user --map-root-user --mount --net --pid --fork --mount-proc --propagation private bash -c '
       set -e
       mount -t tmpfs -o mode=1777,size=256M tmpfs /tmp
       mkdir -m1777 /tmp/.X11-unix

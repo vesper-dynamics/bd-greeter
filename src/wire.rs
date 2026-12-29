@@ -106,6 +106,7 @@ pub(crate) fn read_frame<T: DeserializeOwned>(io: &mut impl Read) -> Result<T, W
 pub(crate) struct Peer(UnixStream);
 impl Peer {
     pub(crate) fn new(stream: UnixStream) -> Result<Self, WireError> {
+        crate::endpoint::verify_fixture_peer(&stream)?;
         stream.set_read_timeout(Some(Duration::from_secs(2)))?;
         stream.set_write_timeout(Some(Duration::from_secs(2)))?;
         Ok(Self(stream))
