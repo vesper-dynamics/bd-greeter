@@ -25,7 +25,7 @@ fn main() {
     let done = passed.clone();
     application.run(move |cx: &mut App| {
         cx.on_window_closed(|cx, _| cx.quit()).detach();
-        bd_gui::set_theme(bd_gui::DesktopTheme::Vesper);
+        bd_gui::set_theme(bd_gui::DesktopTheme::Dark);
         let Ok(spec) = bd_gui::AppWindowSpec::standard("org.babydragon.greeter") else {
             cx.quit();
             return;
