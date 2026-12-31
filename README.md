@@ -19,7 +19,7 @@ Select Dragon for a successful mock authentication or Visitor for deliberate rej
 
 ```sh
 ./scripts/check
-./scripts/visual-smoke # optional; requires previously built bd-compositor and virtual KWin
+./scripts/visual-smoke # private session, through bd-testkit
 ```
 
 The visual smoke uses a fresh mount/network namespace, private /tmp and Wayland host, temporary HOME/XDG paths and synthetic fixtures.

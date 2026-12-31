@@ -529,13 +529,9 @@ dependencies = [
  "bd-gui",
  "gpui",
  "gpui_platform",
- "image",
  "rustix",
  "serde",
  "serde_json",
- "tempfile",
- "wayland-client",
- "wayland-protocols-wlr",
  "zeroize",
 ]
 
