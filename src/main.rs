@@ -1,6 +1,6 @@
 //! Explicit development fixture only. The process never connects to GREETD_SOCK.
 mod view;
-use gpui::{App, AppContext};
+use bd_gui::ui::{App, AppContext};
 use std::time::Duration;
 
 fn main() {
@@ -17,7 +17,7 @@ fn main() {
         std::process::exit(2);
     }
     let application = if headless {
-        gpui_platform::headless()
+        bd_gui::headless_application()
     } else {
         bd_gui::application()
     };

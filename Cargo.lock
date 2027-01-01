@@ -527,8 +527,6 @@ name = "bd-greeter"
 version = "0.5.0-dev"
 dependencies = [
  "bd-gui",
- "gpui",
- "gpui_platform",
  "rustix",
  "serde",
  "serde_json",
