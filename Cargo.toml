@@ -1,6 +1,6 @@
 [package]
 name = "bd-greeter"
-version = "0.5.0-dev"
+version = "0.5.0"
 edition = "2024"
 license = "MIT"
 publish = false
@@ -8,7 +8,7 @@ description = "Native Baby Dragon greeter with isolated greetd protocol developm
 repository = "https://github.com/vesper-dynamics/bd-greeter"
 
 [dependencies]
-bd-gui = { version = "=0.5.0-dev", path = "../bd-gui" }
+bd-gui = { version = "^0.5.0", path = "../bd-gui" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 zeroize = "1"
