@@ -5,12 +5,12 @@ use bd_greeter::{
     wire::MessageKind,
 };
 use bd_gui::{
-    ButtonVariant, Icon, Role, badge, button, button_variant, col, color, drag_spacer, icon_button,
-    icon_view, keyboard_group, resize_grips, row, section_label, titlebar_shell,
+    ButtonVariant, Icon, Role, badge, button, col, color, drag_spacer, icon_button, icon_view,
+    keyboard_group, resize_grips, row, section_label, titlebar_shell,
 };
 use bd_gui::{
     prelude::*,
-    ui::{Context, Decorations, Div, IntoElement, MouseButton, Render, Window, div, px},
+    ui::{Context, Div, IntoElement, MouseButton, Render, Window, div, px},
 };
 
 pub struct Greeter {
@@ -28,7 +28,7 @@ impl Greeter {
     }
 
     fn chrome(&self, w: &Window) -> Div {
-        let client = matches!(w.window_decorations(), Decorations::Client { .. });
+        let client = bd_gui::is_client_decorated(w);
         titlebar_shell()
             .child(
                 row()
@@ -62,17 +62,17 @@ impl Greeter {
             Some(Phase::Idle) => col().gap_4()
                 .child(section_label("Fixture account"))
                 .child(row().gap_2()
-                    .child(button("fixture-dragon", "Dragon", self.account == Account::Dragon)
+                    .child(button("fixture-dragon", "Dragon", choice_variant(self.account == Account::Dragon))
                         .on_click(cx.listener(|v,_,_,cx| { v.account = Account::Dragon; cx.notify() })))
-                    .child(button("fixture-visitor", "Visitor", self.account == Account::Visitor)
+                    .child(button("fixture-visitor", "Visitor", choice_variant(self.account == Account::Visitor))
                         .on_click(cx.listener(|v,_,_,cx| { v.account = Account::Visitor; cx.notify() }))))
                 .child(section_label("Session"))
                 .child(row().gap_2()
-                    .child(button("fixture-desktop", "Baby Dragon Desktop", self.choice == SessionChoice::Desktop)
+                    .child(button("fixture-desktop", "Baby Dragon Desktop", choice_variant(self.choice == SessionChoice::Desktop))
                         .on_click(cx.listener(|v,_,_,cx| { v.choice = SessionChoice::Desktop; cx.notify() })))
-                    .child(button("fixture-console", "Console", self.choice == SessionChoice::Console)
+                    .child(button("fixture-console", "Console", choice_variant(self.choice == SessionChoice::Console))
                         .on_click(cx.listener(|v,_,_,cx| { v.choice = SessionChoice::Console; cx.notify() }))))
-                .child(button_variant("begin", "Begin mock sign-in", ButtonVariant::Primary)
+                .child(button("begin", "Begin mock sign-in", ButtonVariant::Primary)
                     .on_click(cx.listener(|v,_,_,cx| { if let Some(s) = &mut v.session { s.begin(v.account, v.choice); } cx.notify(); }))),
             Some(Phase::Challenge { kind, prompt }) => {
                 let (label, answer, action) = match kind {
@@ -86,9 +86,9 @@ impl Greeter {
                     .child(col().gap_2().child(prompt.clone())
                         .when(*kind == MessageKind::Secret, |d| d.child(div().text_color(color(Role::Muted)).child("••••••••  (synthetic value; not editable)"))))
                     .child(row().gap_2()
-                        .child(button_variant("cancel", "Cancel", ButtonVariant::Secondary)
+                        .child(button("cancel", "Cancel", ButtonVariant::Secondary)
                             .on_click(cx.listener(|v,_,_,cx| { if let Some(s) = &mut v.session { s.cancel(); } cx.notify(); })))
-                        .child(button_variant("answer", action, ButtonVariant::Primary)
+                        .child(button("answer", action, ButtonVariant::Primary)
                             .on_click(cx.listener(move |v,_,_,cx| { if let Some(s) = &mut v.session { s.answer(answer); } cx.notify(); }))))
             }
             Some(Phase::Ready) => col().gap_4()
@@ -96,9 +96,9 @@ impl Greeter {
                 .child(div().text_size(px(22.)).child(self.choice.label()))
                 .child(div().text_color(color(Role::Muted)).child("Session request is ready. The mock records the explicit Start action; it does not run the command."))
                 .child(row().gap_2()
-                    .child(button_variant("ready-cancel", "Cancel", ButtonVariant::Secondary)
+                    .child(button("ready-cancel", "Cancel", ButtonVariant::Secondary)
                         .on_click(cx.listener(|v,_,_,cx| { if let Some(s) = &mut v.session { s.cancel(); } cx.notify(); })))
-                    .child(button_variant("start", "Start mock session", ButtonVariant::Primary)
+                    .child(button("start", "Start mock session", ButtonVariant::Primary)
                         .on_click(cx.listener(|v,_,_,cx| { if let Some(s) = &mut v.session { s.start(); } cx.notify(); })))),
             Some(Phase::Started) => self.finished("Mock session accepted", "No session or process was started.", cx),
             Some(Phase::Rejected) => self.finished("Fixture authentication rejected", "No session was started. Reset the fixture to try again.", cx),
@@ -123,12 +123,12 @@ impl Greeter {
             .child(div().text_size(px(20.)).child(title))
             .child(div().text_color(color(Role::Muted)).child(message))
             .child(
-                button_variant("reset", "Reset fixture", ButtonVariant::Secondary).on_click(
-                    cx.listener(|v, _, _, cx| {
+                button("reset", "Reset fixture", ButtonVariant::Secondary).on_click(cx.listener(
+                    |v, _, _, cx| {
                         v.session = fixture::connect().ok();
                         cx.notify();
-                    }),
-                ),
+                    },
+                )),
             )
     }
 }
@@ -162,5 +162,14 @@ impl Render for Greeter {
                     ),
             )
             .children(resize_grips(w))
+    }
+}
+
+/// The chosen option in a group is prominent; the others stay quiet.
+fn choice_variant(chosen: bool) -> ButtonVariant {
+    if chosen {
+        ButtonVariant::Primary
+    } else {
+        ButtonVariant::Ghost
     }
 }

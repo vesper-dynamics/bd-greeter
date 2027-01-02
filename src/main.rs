@@ -19,15 +19,15 @@ fn main() {
     let passed = std::rc::Rc::new(std::cell::Cell::new(false));
     let done = passed.clone();
     bd_gui::runtime::RuntimeApp::new()
-        .headless(headless)
-        .theme_sync(false)
+        .with_headless(headless)
+        .with_theme_sync(false)
         .run(move |cx: &mut App| {
             bd_gui::set_theme(bd_gui::DesktopTheme::Dark);
             let Ok(spec) = bd_gui::AppWindowSpec::standard("org.babydragon.greeter") else {
                 cx.quit();
                 return;
             };
-            let spec = spec.title("Baby Dragon Greeter · Mock login");
+            let spec = spec.with_title("Baby Dragon Greeter · Mock login");
             let opening = bd_gui::runtime::open_window(cx, &spec, |_, _| view::Greeter::new());
             cx.spawn(async move |cx| match opening.await {
                 Ok(_) => {
